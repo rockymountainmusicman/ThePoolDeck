@@ -14,6 +14,12 @@ affiliated with or endorsed by, any hardware or software maker.
 * **Tube & levels**: tube drive (mostly 2nd harmonic), input, output, mix. Each EQ section has its own on/off switch.
 * 11 presets. Mono in is copied to both sides. The window is resizable.
 
+## Presets
+The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
+a name and stores all the current settings in `Documents / uFx Presets / The Pool Deck EQ` (a small `.ufxpreset` file, safe to copy to another
+computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
+the The Pool Deck EQ built into The Workshop.
+
 ## Build
 Push to GitHub; the Actions workflow builds the VST3 and standalone app for Windows, macOS and Linux with JUCE 8, runs the DSP test, and
 makes a Windows installer (`ThePoolDeck-installer`). Manufacturer: uFx (code `uFx1`), plugin code `Pldk`.

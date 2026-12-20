@@ -31,6 +31,7 @@ target_sources(ThePoolDeck PRIVATE
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
+    Source/UserPresets.h
     Source/dsp/PoolDeckDsp.h)
 
 target_compile_definitions(ThePoolDeck PUBLIC
