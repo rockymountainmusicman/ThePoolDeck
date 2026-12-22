@@ -27,3 +27,17 @@ makes a Windows installer (`ThePoolDeck-installer`). Manufacturer: uFx (code `uF
     cmake -B build -DCMAKE_BUILD_TYPE=Release
     cmake --build build --config Release
     ctest --test-dir build -C Release
+
+## Installing (Windows, Mac and Linux)
+
+Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
+
+- **ThePoolDeck-Windows** (from *Build*): run `ThePoolDeck-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\uFx Audio`, the app to
+  `C:\Program Files\uFx Audio`, with a Desktop shortcut if you want one.
+  A copy from before the uFx Audio folder is removed. The bare VST3 is in the download too.
+- **ThePoolDeck-Mac** (from *Build Mac*): open `ThePoolDeck-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
+  Unit (Logic, GarageBand), and the app in *Applications / uFx Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
+  blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
+- **ThePoolDeck-Linux** (from *Build*): unpack `ThePoolDeck-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/uFx Audio`, the app to
+  the applications menu, with a Desktop shortcut if you want one.
+  `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
