@@ -45,6 +45,8 @@ Every push builds all three on GitHub. Open the run under **Actions** and downlo
 ## Bookends
 
 The strip along the bottom puts the two amplifiers of Umberto's hand-built pedal around the whole plugin: a MOSFET booster with a
-fixed 5k resistor in front and a Fetzer Valve JFET stage behind, with a volume knob ahead of the JFET. It is off by default and then a plain wire, so songs
-saved before it sound the same. **Volume** at 0 dB is as loud as without Bookends; higher is louder and warmer. Switched on, the
-two stages add about one sample of delay (0.02 ms), which is not reported to the host. Factory presets leave the strip as it is.
+fixed 5k resistor in front and a Fetzer Valve JFET stage behind, with a volume knob ahead of the JFET. A newly added Pool Deck opens
+with it on and pushed: Volume at +12 dB and Match on. Songs and presets saved before Bookends open with it off, then a plain wire, so
+they sound the same. **Volume** at 0 dB is as loud as without Bookends; higher is louder and warmer. **Match** takes off afterwards
+what Volume added, so the knob brings warmth without a jump in loudness. Switched on, the two stages add about one sample of delay
+(0.02 ms), which is not reported to the host. Factory presets leave the strip as it is.

@@ -295,6 +295,7 @@ private:
 };
 
 // Behind: the volume knob, then the Fetzer Valve. The JFET makes up about 14 dB, so at 0 dB it is fed a small signal and stays clean.
+// With match on, what the knob added is taken off again after the JFET: more warmth, about the same loudness.
 class Back
 {
 public:
@@ -304,20 +305,22 @@ public:
         dcPole = std::exp (-2.0 * 3.14159265358979323846 * 5.0 / rate); glide = 1.0 - std::exp (-1.0 / (0.02 * rate)); start();
     }
 
-    void process (float* const* x, int channels, int n, bool on, double volume)
+    void process (float* const* x, int channels, int n, bool on, double volume, bool match = false)
     {
         if (! on && fade.w <= 0.0f) return;
-        if (on && fade.w <= 0.0f) { start(); knob = volume; }
-        if (rest.resting (x, channels, n, sr) && fade.w >= 1.0f && on) { knob = volume; return; }
+        if (on && fade.w <= 0.0f) { start(); knob = volume; matched = match ? 1.0 : 0.0; }
+        if (rest.resting (x, channels, n, sr) && fade.w >= 1.0f && on) { knob = volume; matched = match ? 1.0 : 0.0; return; }
         for (int i = 0; i < n; ++i)
         {
-            const float w = fade.next (on); knob += (volume - knob) * glide;
+            const float w = fade.next (on); knob += (volume - knob) * glide; matched += ((match ? 1.0 : 0.0) - matched) * glide;
+            const double after = 1.0 + matched * (1.0 / knob - 1.0);
             for (size_t c = 0; c < (size_t) std::min (channels, 2); ++c)
             {
                 // the JFET turns the signal over, so it is fed upside down and comes out upright
                 const double d = comp[c].process (jfet[c].process (-safe (x[c][i]) * knob * unity, fetzer::drain)) - idle;
                 dcY[c] = dcPole * (dcY[c] + d - dcX[c]); dcX[c] = d;                                    // the output capacitor
-                x[c][i] = w >= 1.0f ? (float) dcY[c] : w <= 0.0f ? x[c][i] : x[c][i] + (float) (dcY[c] - x[c][i]) * w;
+                const double y = dcY[c] * after;
+                x[c][i] = w >= 1.0f ? (float) y : w <= 0.0f ? x[c][i] : x[c][i] + (float) (y - x[c][i]) * w;
             }
         }
     }
@@ -329,7 +332,7 @@ private:
         for (size_t c = 0; c < 2; ++c) { jfet[c].reset (fetzer::drain); comp[c].reset (idle); dcX[c] = dcY[c] = 0.0; }
     }
 
-    double sr = 48000.0, idle = 0.0, unity = 1.0, knob = 1.0, glide = 0.001, dcPole = 0.999; Fade fade; Rest rest;
+    double sr = 48000.0, idle = 0.0, unity = 1.0, knob = 1.0, matched = 0.0, glide = 0.001, dcPole = 0.999; Fade fade; Rest rest;
     std::array<adaa::QuadAdaa2, 2> jfet; std::array<adaa::Compensator, 2> comp; std::array<double, 2> dcX {}, dcY {};
 };
 }

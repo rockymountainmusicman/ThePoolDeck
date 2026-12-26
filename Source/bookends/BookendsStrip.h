@@ -20,8 +20,12 @@ public:
         knob.setSliderStyle (juce::Slider::RotaryVerticalDrag); knob.setTextBoxStyle (juce::Slider::NoTextBox, true, 0, 0); knob.setTitle ("Bookends Volume");
         knob.setTooltip ("The volume knob ahead of the Fetzer Valve. 0 dB is as loud as without Bookends; higher is louder and warmer. Double-click for 0");
         knob.onValueChange = [this] { repaint(); };
-        for (auto* c : { (juce::Component*) &lever, (juce::Component*) &knob }) addAndMakeVisible (c);
+        match.setClickingTogglesState (true); match.setTitle ("Bookends Match");
+        match.setTooltip ("Keeps the loudness the same while Volume pushes the Fetzer Valve: more warmth, no jump in level");
+        match.onStateChange = [this] { repaint(); };
+        for (auto* c : { (juce::Component*) &lever, (juce::Component*) &match, (juce::Component*) &knob }) addAndMakeVisible (c);
         leverLink = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (t, Bookends::switchId, lever);
+        matchLink = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (t, Bookends::matchId, match);
         knobLink = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (t, Bookends::volumeId, knob);
         knob.setDoubleClickReturnValue (true, 0.0);
         setOpaque (true);
@@ -31,6 +35,7 @@ public:
     {
         const float s = unit(), right = (float) getWidth() - gripRoom * s;
         lever.setBounds (juce::Rectangle<float> (8 * s, 3 * s, 182 * s, 34 * s).toNearestInt());                          // the name and lamp are part of the switch
+        match.setBounds (juce::Rectangle<float> (right - 226 * s, 5 * s, 84 * s, 30 * s).toNearestInt());
         knob.setBounds (juce::Rectangle<float> (right - 82 * s, 4 * s, 32 * s, 32 * s).toNearestInt());
     }
 
@@ -59,7 +64,7 @@ public:
         g.setGradientFill ({ juce::Colour (0xfffff0c4), x - 3, 16, juce::Colour (0xff9a7431), x + 4, 26, true }); g.fillEllipse (x - 7, plate.getCentreY() - 7, 14, 14);
 
         // the signal's way through, where there is room for it
-        const float right = w - gripRoom, from = 200, to = right - 150;
+        const float right = w - gripRoom, from = 200, to = right - 236;
         if (to - from > 250)
         {
             const float mid = (from + to) * 0.5f; g.setFont (smallFont (11.5f)); g.setColour (on ? cream : cream.withAlpha (0.5f));
@@ -76,6 +81,11 @@ public:
             for (int i = 0; i < 4; ++i) { g.setColour (spines[i].withAlpha (on ? 1.0f : 0.55f)); g.fillRect (mid - 18 + (float) i * 9.0f, 26.5f - tall[i], 8.2f, tall[i]); }
         }
 
+        // the match switch: a small lamp and its name
+        const bool even = match.getToggleState(); const juce::Rectangle<float> jewel (right - 218, 15.5f, 10, 10);
+        g.setColour (on ? brass : brass.withAlpha (0.55f)); g.fillEllipse (jewel.expanded (1.4f)); g.setColour (even ? (on ? red : red.withAlpha (0.55f)) : juce::Colour (0xff2e0f0b)); g.fillEllipse (jewel);
+        g.setFont (smallFont (11.5f)); g.setColour (cream.withAlpha (on && even ? 1.0f : 0.5f)); g.drawText ("MATCH", juce::Rectangle<float> (right - 202, 6, 56, 30), juce::Justification::centredLeft, false);
+
         // the volume knob
         g.setFont (smallFont (11.5f)); g.setColour (on ? cream : cream.withAlpha (0.5f));
         g.drawText ("VOLUME", juce::Rectangle<float> (right - 138, 6, 50, 30), juce::Justification::centredRight, false);
@@ -88,7 +98,7 @@ public:
     }
 
 private:
-    // the pictures are painted by the strip, in one go; these two only take the mouse and the keyboard
+    // the pictures are painted by the strip, in one go; these only take the mouse and the keyboard
     struct Lever final : public juce::ToggleButton { void paintButton (juce::Graphics& g, bool, bool) override { if (hasKeyboardFocus (true)) focus (g, *this); } };
     struct Knob final : public juce::Slider { void paint (juce::Graphics& g) override { if (hasKeyboardFocus (true)) focus (g, *this); } };
     static void focus (juce::Graphics& g, juce::Component& c) { g.setColour (cream.withAlpha (0.35f)); g.drawRoundedRectangle (c.getLocalBounds().toFloat().reduced (1), 4, 1); }
@@ -102,8 +112,8 @@ private:
     static inline const juce::Colour brass { 0xffc9a052 }, cream { 0xfff3e6c8 }, red { 0xffe2412a };
     juce::Typeface::Ptr title = juce::Typeface::createSystemTypefaceFor (bookends::fonts::title, sizeof (bookends::fonts::title)),
                         small = juce::Typeface::createSystemTypefaceFor (bookends::fonts::small, sizeof (bookends::fonts::small));
-    Lever lever; Knob knob;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> leverLink;
+    Lever lever, match; Knob knob;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> leverLink, matchLink;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> knobLink;
 };
 

@@ -64,7 +64,7 @@ PoolDeckProcessor::PoolDeckProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout(), { true, 12.0f, true }))
 {
 }
 
@@ -205,10 +205,12 @@ void PoolDeckProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void PoolDeckProcessor::setStateInformation (const void* data, int size)
 {
-    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
+        {
             apvts.replaceState (juce::ValueTree::fromXml (*xml));
+            bookends.restored (*xml);   // songs from before Bookends open without it
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new PoolDeckProcessor(); }
