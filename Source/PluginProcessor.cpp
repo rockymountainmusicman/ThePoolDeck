@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 using APB = juce::AudioParameterBool;
@@ -63,7 +64,7 @@ PoolDeckProcessor::PoolDeckProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "STATE", createLayout())
+      apvts (*this, nullptr, "STATE", umberfield::Bookends::with (createLayout()))
 {
 }
 
@@ -101,6 +102,7 @@ pooldeck::Settings PoolDeckProcessor::readSettings() const
 
 void PoolDeckProcessor::prepareToPlay (double sampleRate, int)
 {
+    bookends.prepare (sampleRate);
     sr = sampleRate;
     eq.prepare (sampleRate);
     forceUpdate = true;
@@ -112,6 +114,7 @@ void PoolDeckProcessor::prepareToPlay (double sampleRate, int)
 
 void PoolDeckProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     const int nch = juce::jmin (buffer.getNumChannels(), 2);
@@ -182,7 +185,7 @@ void PoolDeckProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
 
     const juce::StringArray keep { "input", "output" };
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* p = dynamic_cast<juce::RangedAudioParameter*> (prm))
             if (! keep.contains (p->paramID))
                 p->setValueNotifyingHost (p->getDefaultValue());
@@ -193,7 +196,7 @@ void PoolDeckProcessor::applyPreset (int index)
 }
 
 //==============================================================================
-juce::AudioProcessorEditor* PoolDeckProcessor::createEditor() { return new PoolDeckEditor (*this); }
+juce::AudioProcessorEditor* PoolDeckProcessor::createEditor() { return umberfield::withBookends (new PoolDeckEditor (*this), apvts); }
 
 void PoolDeckProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -202,6 +205,7 @@ void PoolDeckProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void PoolDeckProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType()))
             apvts.replaceState (juce::ValueTree::fromXml (*xml));

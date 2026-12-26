@@ -2,6 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "dsp/PoolDeckDsp.h"
+#include "bookends/Bookends.h"
 
 // The Pool Deck EQ: passive-style low/high program EQ combined with a three-section tube mid-range EQ and a gentle tube stage.
 class PoolDeckProcessor : public juce::AudioProcessor
@@ -33,6 +34,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     // the EQ settings as currently set on the knobs (the editor draws its curve from this)
